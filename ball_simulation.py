@@ -12,21 +12,24 @@ class ball_simulation_app:
         ball: Turtle object representing the ball
         R: Circle radius
         r_ball: Ball radius
-        running: Flag to cntrol simulation state
+        speed: Initial speed of the ball
+        running: Flag to control simulation state
     """
 
 
-    def __init__(self, circle_radius=300, ball_radius = 10):
+    def __init__(self, circle_radius=300, ball_radius = 10, speed = 2):
         """
         Initialize the application
 
         Arguments:
             circle_radius: Radius of the boundary circle
             ball_radius: Radius of the ball
+            speed: Initial speed of the ball
         """
         self.R = circle_radius
         self.r_ball = ball_radius
-        self.running = False #start as not running the appplication
+        self.speed = speed
+        self.running = False #start as not running the application
 
         #these will be initiialized in the setup()
         self.screen = None
@@ -169,8 +172,7 @@ class ball_simulation_app:
         self.running = False
         self._randomize_ball_position()
         print("Simulation reset")
-
-    def 
+ 
 
     def _move_ball(self):
         """
@@ -206,6 +208,24 @@ class ball_simulation_app:
 
         # Schedule  the next move, this makes sure the animation is not stopped
         self.screen.ontimer(self._move_ball, 5)
+
+
+    def _calculate_distance_to_boundary(self, x, y, theta):
+        """
+        Calculate the distance from (x, y) to the circular boundary in direction theta.
+        """
+        r_eff = self.R - self.r_ball
+        
+        # Quadratic equation: d^2 + 2*d*(x*cos(theta) + y*sin(theta)) + (x^2 + y^2 - r_eff^2) = 0
+        b = 2 * (x * math.cos(theta) + y * math.sin(theta))
+        c = x**2 + y**2 - r_eff**2
+        
+        discriminant = b**2 - 4*c
+        if discriminant < 0:
+            return 0
+            
+        d = (-b + math.sqrt(discriminant)) / 2
+        return d
 
 
     def run(self):
